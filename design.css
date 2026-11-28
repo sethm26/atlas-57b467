@@ -259,7 +259,7 @@
 /* place picker */
 :root .combo-box { border-radius: var(--r-control); background: var(--fill); box-shadow: none; }
 :root .combo-box:hover { background: var(--fill-pressed); }
-:root .combo-box:focus-within { background: var(--solid); box-shadow: 0 0 0 2px var(--focus); }
+:root .combo-box:focus-within { background: var(--solid); box-shadow: 0 0 0 2px var(--focus); outline: 2px solid transparent; }   /* transparent shows in forced colors */
 :root .pchip {
   min-height: 30px;
   border-radius: var(--r-tag);
@@ -314,7 +314,7 @@
 /* measures the phone's bottom safe area for mapInsets() */
 #safe-bottom { position: fixed; bottom: 0; width: 0; height: env(safe-area-inset-bottom); visibility: hidden; }
 /* iOS zooms the whole page on focus of any field under 16px, and stays zoomed: sideways scrolling. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (width <= 820px) {
   :is(select, textarea, input:not([type="checkbox"], [type="radio"])) { font-size: max(1rem, 16px) !important; }
 }
 /* iOS gives date fields a native width that ignores the grid they sit in. */
@@ -521,7 +521,7 @@
   background: var(--solid);   /* it sticks to the top of the list as the cards scroll under it */
 }
 :root .deals-age { padding: 12px 20px 0; color: var(--ink-3); font-weight: 500; }
-:root .deals-stale { margin: 12px 16px 0; border-radius: var(--r-tile); box-shadow: inset 0 0 0 1px var(--warn-line); }
+:root .deals-note { margin: 12px 16px 0; border-radius: var(--r-tile); box-shadow: inset 0 0 0 1px var(--warn-line); }
 :root .dsec { padding: 24px 16px 8px; }
 :root .dsec > h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 :root .dsec > p { margin: 4px 0 16px; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.55; }
@@ -605,7 +605,7 @@
   :root .switch input::after { width: 24px; height: 24px; }
   :root .switch input:checked::after { transform: translateX(18px); }
 }
-@media (max-width: 820px) {
+@media (width <= 820px) {
   :root .res-head { padding: 16px 12px 12px 16px; }
   :root .list { padding: 8px 8px 12px; }
   :root .cal { margin: 0 8px 8px; padding: 8px 8px 12px; }
@@ -683,8 +683,8 @@ body.app { height: 100dvh; overflow: hidden; background: var(--space); }
 /* ---------- the control panel (#console): one white card, rows stacked ----------
    Desktop: row 1 is the profile tile and the search fields (From/To, Depart, Search), row 2 the
    search pills (trip type, cabin, card). Filters and … stack in a column at the panel's right end and
-   Appearance sits in the … menu (the page script moves them; see placeControls). Phone: the
-   sheet keeps them in the form and on the panel. All are --ctl (44 px), the height of the field
+   Appearance sits in the … menu (the page script moves them; see placeControls). Phone: filters
+   stay in the form's cabin and card row, Appearance in the … menu too. All are --ctl (44 px), the height of the field
    pills; the profile tile is centred on the From pill (--acct-y, kept current by the script). */
 :root { --ctl: 44px; }
 .app .console .profile, .app .console .filters-btn, .app .console .menu-wrap .round-btn {
@@ -750,7 +750,13 @@ body.app { height: 100dvh; overflow: hidden; background: var(--space); }
   content: attr(data-count); position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
   border-radius: var(--r-tag); background: var(--tint-fill); color: var(--on-tint); box-shadow: 0 0 0 2px var(--solid); font-size: 0.6875rem; font-weight: 600; line-height: 20px;
 }
-@media (min-width: 821px) {
+/* Appearance lives in the … menu on every screen (placeControls moves it there) */
+.app .menu #theme-l {
+  position: static; display: block; width: auto; height: auto; margin: 0 0 8px; overflow: visible; clip: auto; clip-path: none;
+  color: var(--ink); font-size: 0.8125rem; font-weight: 600; white-space: normal;
+}
+.app .menu .theme-seg { display: flex; width: fit-content; margin-bottom: 14px; }
+@media (width > 820px) {
   .app .console {
     position: fixed; z-index: 20; top: var(--edge-t); left: var(--edge); right: var(--edge-r);
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr 1fr; align-items: start; gap: 12px 0;
@@ -766,11 +772,6 @@ body.app { height: 100dvh; overflow: hidden; background: var(--space); }
   body:not([data-mode="search"]) .console > .menu-wrap { align-self: center; }
   body:not([data-mode="search"]) .console > .filters-btn { display: none; }
   .app .console .menu { left: auto; right: 0; transform-origin: top right; }
-  .app .menu #theme-l {
-    position: static; display: block; width: auto; height: auto; margin: 0 0 8px; overflow: visible; clip: auto; clip-path: none;
-    color: var(--ink); font-size: 0.8125rem; font-weight: 600; white-space: normal;
-  }
-  .app .menu .theme-seg { display: flex; width: fit-content; margin-bottom: 14px; }
   body[data-mode="routes"] .console > .search { container-type: normal; }   /* sized by its pills */
   body[data-mode="routes"] .search .opts { flex-wrap: nowrap; }
   /* Deals: no search form, so the profile tile and … sit in the panel's top right corner. */
@@ -811,7 +812,7 @@ body.app { height: 100dvh; overflow: hidden; background: var(--space); }
   }
   .app .search .form-error { position: absolute; z-index: 4; top: calc(100% + 10px); left: 0; box-shadow: var(--glass-shadow); }
 }
-@media (min-width: 821px) {
+@media (width > 820px) {
   @container sform (max-width: 52rem) {
     .app .search .bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "places places" "dates go" "opts opts"; }
     body.app[data-trip="rt"] .search .bar { grid-template-areas: "places places" "dates ret" "opts opts" "go go"; }
@@ -895,16 +896,18 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
 .app .attrib {
   position: fixed; z-index: 10; right: var(--edge-r); bottom: max(4px, env(safe-area-inset-bottom)); margin: 0;
   color: rgba(220, 228, 242, 0.82); font-size: 0.6875rem; font-weight: 600;
+  /* A dark backing, so the credit stays 4.5:1 over light land and over the Pricey orange routes, not just over the sea */
+  background: rgba(6, 9, 15, 0.78); padding: 1px 7px; border-radius: var(--r-tag);
 }
-.app .attrib a { color: inherit; }
+.app .attrib a { color: inherit; padding-block: 6px; margin-block: -6px; }   /* a 28px hit area on an 11px link, no layout cost */
 .app .map-frame.no-land .attrib { color: #ffd59a; }
 .app .map-error { color: #d3dbd6; }
 .app .toast { bottom: calc(var(--edge-b) + 76px); }
 
 /* ---------- phone: the map is home, a bottom sheet holds the search and results ---------- */
-@media (max-width: 820px) {
+@media (width <= 820px) {
   body[data-sheet="open"] .map-ctl { visibility: hidden; }
-  :root { --head-h: calc(56px + 3rem); --peek: calc(var(--head-h) + env(safe-area-inset-bottom)); }
+  :root { --head-h: calc(64px + 3rem); --peek: calc(var(--head-h) + env(safe-area-inset-bottom)); }
   .app .sheet {
     position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; top: calc(max(12px, env(safe-area-inset-top)) + 32px);
     display: flex; flex-direction: column; border-radius: 26px 26px 0 0;
@@ -915,10 +918,10 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .sheet.dragging { transition: none; }
   .app .sheet-head {
     position: relative; left: auto; bottom: auto; transform: none; flex: none; height: var(--head-h);
-    padding: 0 12px 10px; touch-action: none; cursor: grab;
+    padding: 0 max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); touch-action: none; cursor: grab;
   }
   .app .handle {
-    display: grid; place-items: center; width: 100%; height: 36px; padding: 0; border: 0; background: none; cursor: grab;
+    display: grid; place-items: center; width: 100%; height: 44px; padding: 0; border: 0; background: none; cursor: grab;
   }
   .app .handle .grip { width: 40px; height: 5px; border-radius: 999px; background: var(--hairline-strong); }
   .app .handle:focus-visible { outline-offset: -4px; border-radius: 12px; }
@@ -930,12 +933,15 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
     flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px;
     min-height: 50px; padding: 4px 2px; font-size: 0.6875rem;
   }
-  body[data-sheet="open"] .app .show-map, body[data-sheet="open"] .show-map {
-    position: absolute; top: 2px; right: 12px; display: inline-flex; align-items: center; gap: 4px;
-    min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-small); background: var(--fill); color: var(--ink);
+  body[data-sheet="open"] .show-map {
+    position: absolute; top: 0; right: max(12px, env(safe-area-inset-right)); display: inline-flex; align-items: center; gap: 4px;
+    min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-small); background: var(--fill); color: var(--ink);
     font-weight: 600; font-size: 0.8125rem; cursor: pointer;
   }
   body[data-sheet="open"] .logo-mark { display: none; }
+  /* open, the mode bar is a slim row (icon beside its label) so the form starts higher */
+  body.app[data-sheet="open"] .modebar button { flex-direction: row; gap: 6px; min-height: 44px; font-size: 0.8125rem; }
+  body.app[data-sheet="open"] .sheet-head { height: auto; }
   /* The place list spans the sheet (it sits over the swap button), short enough to clear the keyboard. */
   .app .search .listbox {
     width: calc(100vw - 24px); max-width: none; max-height: min(24rem, 42dvh);
@@ -945,25 +951,24 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .sheet-body {
     display: block; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     touch-action: pan-y pinch-zoom;
-    padding: 4px 12px calc(28px + env(safe-area-inset-bottom));
+    padding: 4px max(12px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   body[data-sheet="closed"] .sheet-body { visibility: hidden; transition: visibility 0s 0.38s; }
-  /* The panel in the sheet: the summary pill with the profile tile, the form when open, then
-     appearance and the … menu (the menu sits beside the profile while the form is closed). */
+  /* The panel in the sheet: one row (the summary pill, the profile tile and the … menu, which holds
+     Appearance as on desktop), then the form when open. */
   .app .console {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 8px;
     grid-template-areas: "pill acct menu" "form form form"; margin: 0 0 12px;
   }
-  .app .console:has(> .search.open) { grid-template-areas: "pill pill acct" "form form form" "theme theme menu"; }
   .app .console > .pill { grid-area: pill; }
   .app .console > .profile { grid-area: acct; }
   .app .console > .search { grid-area: form; }
-  .app .console > .theme-seg { grid-area: theme; }
   .app .console > .menu-wrap { grid-area: menu; }
-  .app .console:not(:has(> .search.open)) > .theme-seg { display: none; }
-  body[data-mode="deals"] .app .console { grid-template-areas: "acct theme menu"; }
-  body[data-mode="deals"] .app .console > .theme-seg { display: inline-flex; justify-self: center; }
   .app .theme-seg button { min-height: 44px; }
+  /* The panel's entrance animation (bar-drop, fill both) leaves it a stacking context at z auto, so the results'
+     own animated rows, later in the page, painted over its … menu; a z-index keeps the menu above them. */
+  .app .console { position: relative; z-index: 3; }
+  .app .console .menu { max-height: calc(100dvh - 14rem); overflow-y: auto; overscroll-behavior: contain; }
   .app .pill { display: flex; width: 100%; min-height: var(--ctl); margin: 0; padding-block: 6px; background: var(--fill); box-shadow: none; }
   body[data-mode="deals"] .pill { display: none; }
   /* The form keeps one structure from 320 to 820 px and at 200% text: one column of rows (From,
@@ -983,16 +988,12 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .search .date-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .app .search .nights-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; }
   .app .search .nights-row .input { width: 100%; }
-  .app .search .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* cabin, card and the filters button (icon only, its count on a badge) share one row */
+  .app .search .opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--ctl); gap: 8px; }
   .app .search .opts .seg { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
   .app .search .opts .seg button { min-width: 0; white-space: normal; line-height: 1.2; padding: 4px 8px; }
   .app .search #cabin, .app .search #card { width: 100%; max-width: none; text-overflow: ellipsis; }
   .app .search .go { width: 100%; }
-  .app .console .filters-btn {
-    grid-column: 1 / -1; justify-self: start; display: inline-flex; gap: 8px; width: auto; height: auto;
-    min-height: 44px; padding: 0 16px; border-radius: var(--r-control); font-weight: 600;
-  }
-  .app .filters-btn #more-label { position: static; width: auto; height: auto; clip: auto; clip-path: none; }
   .app .search .more { position: static; max-height: none; margin-top: 12px; box-shadow: inset 0 0 0 1px var(--hairline); background: var(--solid-2); }
   .app .search .form-error { position: static; margin-top: 12px; box-shadow: none; }
   .app .results, body[data-mode="deals"] .results {
@@ -1010,15 +1011,19 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .cal { margin: 0 0 8px; }
   .app .logo-pill { display: none; }
   .app .map-ctl { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
-  .app .map-ctl .wide-btn { display: none; }
+  /* phones pinch to zoom: only Fit stays on the map */
+  .app .map-ctl :is(.wide-btn, [data-act="map-zoom"]) { display: none; }
   .app .legend {
-    left: 12px; right: 12px; bottom: calc(var(--peek) + 26px); max-width: none; padding: 8px 12px; border-radius: 14px;
+    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--peek) + 26px); max-width: none; padding: 8px 12px; border-radius: 14px;
   }
   .app .legend h2 { margin-bottom: 6px; font-size: 0.75rem; }
   .app .legend ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }
   .app .legend .note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  .app .attrib { bottom: calc(var(--peek) + 6px); right: 14px; }
-  .app .toast { bottom: calc(var(--peek) + 16px); }
+  .app .attrib { bottom: calc(var(--peek) + 6px); right: max(14px, env(safe-area-inset-right)); }
+  /* above the sheet's peek and any on-screen keyboard (--kb, set by syncKb); with the top line's dropdown open the
+     scrim dims the peek, so the toast drops to the bottom edge and the dropdown's height leaves room for it */
+  .app .toast { bottom: calc(max(var(--peek), var(--kb, 0px)) + 16px); }
+  body.app[data-top="open"] .toast { bottom: calc(var(--kb, 0px) + max(16px, env(safe-area-inset-bottom))); }
 }
 @container sform (max-width: 19.5rem) {
   .app .search .date-row { grid-template-columns: minmax(0, 1fr); }
@@ -1027,7 +1032,9 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .search .nights-row .hint { display: none; }   /* "Nights" is pressed just above */
   .app .search .ret-head .pill-select.small, .app .search .ret-head .seg { flex: 1 1 100%; max-width: none; }
   .app .search .ret-head .seg { display: grid; grid-template-columns: 1fr 1fr; }
-  .app .search .opts { grid-template-columns: minmax(0, 1fr); }
+  .app .search .opts { grid-template-columns: minmax(0, 1fr) var(--ctl); }
+  .app .search .opts #card { grid-column: 1; }
+  .app .search .opts .filters-btn { grid-column: 2; grid-row: 1; }
 }
 .sab-probe { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -1150,8 +1157,17 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
 :root .wrap .plans { gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
 :root .wrap .plan { border-radius: var(--r-widget); background: var(--solid-2); box-shadow: inset 0 0 0 1px var(--hairline); transition: box-shadow 0.2s var(--ease); }
 :root .wrap .plan:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-:root .wrap .plan h3 { margin: 0; color: var(--ink-3); font-size: 0.8125rem; font-weight: 600; }
-:root .wrap .plan .price { margin: 8px 0 12px; font-size: 1.875rem; font-weight: 600; letter-spacing: 0; line-height: 1.1; }
+/* Plan card: name, then price and what it covers on one line, an optional note, the consent, and Buy
+   pinned to the bottom so the buttons line up across a row of cards. */
+:root .wrap .plan { display: flex; flex-direction: column; margin: 0; padding: 18px; }
+:root .wrap .plan h3 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 600; }
+:root .wrap .plan .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; margin: 6px 0 0; line-height: 1.1; }
+:root .wrap .plan .price .amt { font-size: 1.875rem; font-weight: 600; letter-spacing: 0; }
+:root .wrap .plan .price .per { color: var(--ink-3); font-size: 0.875rem; font-weight: 500; }
+:root .wrap .plan .plan-note { margin: 4px 0 0; color: var(--ink-2); font-size: 0.875rem; }
+:root .wrap .plan .consent { margin: 14px 0 14px; gap: 8px; font-size: 0.75rem; line-height: 1.45; color: var(--ink-3); }
+:root .wrap .plan .consent input { width: 24px; height: 24px; margin-top: -2px; }   /* 24 px is the smallest target; the label is a bigger one */
+:root .wrap .plan .btn { margin-top: auto; align-self: flex-start; }
 :root .wrap .btn {
   min-height: 44px;
   padding: 0 20px;
@@ -1222,7 +1238,7 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
    Profile, From/To, Depart (and Return on round trips), cabin, card, Search, then filters and …, on
    one row. Trip type and Exact dates live in More filters. A narrower form (container query, in rem
    so it follows the text size) wraps to two or three rows. */
-@media (min-width: 821px) {
+@media (width > 820px) {
   .app .console {
     grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto;
     grid-template-areas: "acct form filt menu"; align-items: end; padding: 10px 12px; border-radius: 22px;
@@ -1239,7 +1255,7 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   .app .search #card { width: 10rem; white-space: nowrap; }
   .app .search .more .seg { display: inline-flex; width: fit-content; }
 }
-@media (min-width: 821px) {
+@media (width > 820px) {
   @container sform (max-width: 78rem) {
     body.app[data-trip="rt"] .search .bar { grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 1fr) auto; grid-template-areas: "places dates go" "ret opts opts"; }
   }
@@ -1249,23 +1265,71 @@ body[data-mode="deals"] :is(.map-ctl, .legend) { display: none !important; }
   }
 }
 
-/* ---------- Night cabin, phone: the search is a slim two-line pill on top of the map ---------- */
-.app .top-pill { display: none; }
-@media (max-width: 820px) {
+/* ---------- Phone search: one line on top of the map; places and filters drop down from it ---------- */
+.app .top-pill, .app .tscrim { display: none; }
+@media (width <= 820px) {
   .app .top-pill {
     position: fixed; z-index: 15; left: var(--edge); right: var(--edge-r); top: var(--edge-t);
-    display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 16px; border: 0;
-    border-radius: 18px; background: var(--solid); color: var(--ink); box-shadow: var(--glass-shadow);
-    font: inherit; text-align: left; cursor: pointer;
+    display: block; padding: 8px; border-radius: 22px; background: var(--solid); color: var(--ink); box-shadow: var(--glass-shadow);
   }
-  .app .top-pill:active { transform: scale(0.98); }
-  .app .tp-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
-  .app .tp-text b, .app .tp-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .app .tp-text b { font-size: 0.9375rem; font-weight: 600; }
-  .app .tp-text small { font-size: 0.75rem; color: var(--ink-2); }
-  .app .tp-go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-control); background: var(--tint-fill); color: var(--on-tint); }
+  .app .tscrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 14; background: rgba(0, 0, 0, 0.3); }
+  /* Open, the line, its dropdown and the scrim sit above the closed sheet's peek (z 40), so the dropdown's last
+     fields and the place lists are never under the sheet head; the peek is dimmed and a tap on it closes the dropdown. */
+  body.app[data-top="open"] .top-pill { z-index: 45; }
+  body.app[data-top="open"] .tscrim:not([hidden]) { z-index: 44; }
+  .app .tline { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 6px; }
+  .app .tloc, .app .tfilter {
+    position: relative; min-width: 0; min-height: 52px; margin: 0; border: 0; border-radius: var(--r-control);
+    background: var(--fill); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .app .tloc { display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+  .app .tloc b { font-size: 0.9375rem; font-weight: 600; line-height: 1.15; letter-spacing: 0.01em; }
+  .app .tloc small { margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6875rem; line-height: 1.2; color: var(--ink-2); }
+  .app .tfilter { display: grid; place-items: center; }
+  .app .tf-text { display: none; }
+  .app .tloc[aria-expanded="true"], .app .tfilter[aria-expanded="true"] { background: var(--solid); box-shadow: inset 0 0 0 2px var(--ink); }
+  .app .tloc:active, .app .tfilter:active { background: var(--fill-pressed); }
+  .app .tloc:focus-visible, .app .tfilter:focus-visible, .app .tswap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .app .tbadge {
+    position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-tag);
+    display: grid; place-items: center; background: var(--tint-fill); color: var(--on-tint); font-size: 0.6875rem; font-weight: 600;
+  }
+  .app .tbadge[hidden] { display: none; }
+  /* the swap sits on the seam between the two places; its 44px target is mostly transparent */
+  .app .tswap {
+    position: absolute; z-index: 1; top: 50%; left: calc((100% - 58px) / 2 - 19px); width: 44px; height: 44px; margin: -22px 0 0;
+    display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+  }
+  .app .tswap span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--solid); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+  .app .tdrop { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+  .app .tdrop[hidden] { display: none; }
+  /* scrolls inside the room above the keyboard and the toast (the line's top + its own height + the bottom strip) */
+  .app .top-pill[data-view="filters"] .tdrop {
+    max-height: min(62dvh, 34rem, calc(100dvh - var(--kb, 0px) - var(--edge-t) - 84px - 72px)); overflow-y: auto; overscroll-behavior: contain;
+  }
+  /* a form error stays in view at the bottom of a scrolled dropdown (opaque: fields scroll under it) */
+  .app .top-pill .search .form-error { position: sticky; bottom: 0; z-index: 2; background: linear-gradient(var(--bad-bg), var(--bad-bg)), var(--solid); }
+  .app .top-pill .search { margin: 0; }
+  .app .tloc + .tloc { padding-left: 20px; }   /* clear of the swap on the seam */
+  /* the lists stay above the keyboard whichever field opens them (To is the lowest, ~15rem down) */
+  .app .top-pill .search .listbox { width: 100%; max-width: none; max-height: max(7.5rem, min(24rem, 42dvh, calc(100dvh - var(--kb, 0px) - 17rem))); }
+  /* places: From and To (the line already has the swap) and Search; filters: everything else */
+  .app .top-pill[data-view="places"] .search .bar > :not(.places):not(.go),
+  .app .top-pill[data-view="places"] .search .more { display: none !important; }
+  .app .top-pill[data-view="filters"] .search .places { display: none; }
+  .app .top-pill .search .places .swap { display: none; }
+  /* Routes has no places: the line is just the filter button, which says what is set */
+  body.app[data-mode="routes"] :is(.tloc, .tswap) { display: none; }
+  body.app[data-mode="routes"] .tline { grid-template-columns: minmax(0, 1fr); }
+  body.app[data-mode="routes"] .tfilter { grid-auto-flow: column; justify-content: start; gap: 10px; padding: 0 14px; font-weight: 600; font-size: 0.875rem; }
+  body.app[data-mode="routes"] .tf-text { display: inline; }
   body[data-mode="deals"] .top-pill { display: none; }
-  body.app:not([data-mode="deals"]) .map-ctl { top: calc(var(--edge-t) + 72px); }
+  /* the open sheet covers all but its top edge: hide the line rather than show half of it */
+  body[data-sheet="open"] .top-pill, body[data-sheet="open"] .tscrim { visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+  body.app:not([data-mode="deals"]) .map-ctl { top: calc(var(--edge-t) + 76px); }
+  /* the sheet's panel no longer holds the form or the summary pill */
+  .app .console > .pill { display: none; }
+  .app .console { grid-template-areas: ". acct menu"; margin-bottom: 4px; }
 }
 
 /* ---------- the home page ---------- */
@@ -1294,7 +1358,7 @@ html[data-home] .app .home { display: block; position: fixed; inset: 0; z-index:
 .app .home-go:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); border-color: var(--accent); }
 .app .home-go:hover svg { transform: translateX(3px); }
 .app .home-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 820px) {
+@media (width <= 820px) {
   .app .home-hero { left: var(--edge); right: var(--edge-r); top: calc(var(--edge-t) + 64px); width: auto; transform: none; gap: 12px; }
   .app .home-h { font-size: clamp(3rem, 15vw, 4rem); }
   .app .home-lede { font-size: 1rem; }
@@ -1302,10 +1366,11 @@ html[data-home] .app .home { display: block; position: fixed; inset: 0; z-index:
 /* the search page stays hidden (and out of the tab order) while it loads under the home page */
 html[data-home="1"] body.app :is(.console, .results, .sheet, .sheet-head, .legend, .map-ctl, .logo-pill, .top-pill, .skip) { visibility: hidden; opacity: 0; }
 
-/* Motion. Nothing on the home page moves until the globe starts its spin (html[data-home-live], set by
-   the page), so the opening is never spent while the page is still loading: the globe fades up out of
-   the dark as it turns, then the hero comes in line by line, rising out of a blur, "next?" last with an
-   orchid bloom, then Start searching, which breathes softly until pressed.
+/* Motion. The opening doesn't wait for the page's data: the hero comes in with the first paint, line by
+   line, rising out of a blur, "next?" last with an orchid bloom; the stars fade in once the map script has
+   made the sky; the globe fades up out of the dark once its first tiles are in (html[data-globe-in], set by
+   globe.js through the page) and spins to the visitor when /meta is in. Start searching comes in once the
+   page's script has wired it (html[data-home-live], never before 1.2 s) and breathes softly until pressed.
    Hand-over: the hero lifts and softens away (0.75 s) while the globe glides over (1.6 s); the search
    bar drops in as the hero clears, then the panels rise and the controls fade in.
    Animations go on the hero's children, never the hero: its own transform centres it. */
@@ -1319,23 +1384,24 @@ html[data-home="1"] body.app :is(.console, .results, .sheet, .sheet-head, .legen
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes map-dip { 0% { opacity: 1; } 35%, 50% { opacity: 0; } 100% { opacity: 1; } }
-html[data-home="1"]:not([data-home-live]) .app :is(.home-hero > *, .home-brand),
-html[data-home="1"]:not([data-home-live]) #map .maplibregl-canvas { opacity: 0; }
-html[data-home="1"][data-home-live] #map .maplibregl-canvas { animation: globe-up 1.4s ease-out both; }
-html[data-home="1"][data-home-live] .app :is(.home-hero > *, .home-brand) { animation: home-rise 0.9s var(--ease) both; }
-html[data-home="1"][data-home-live] .app .home-brand { animation-delay: 0.3s; }
-html[data-home="1"][data-home-live] .app .home-hero > :nth-child(1) { animation-delay: 0.6s; }
-html[data-home="1"][data-home-live] .app .home-hero > :nth-child(2) { animation-delay: 0.8s; }
-html[data-home="1"][data-home-live] .app .home-hero > :nth-child(3) { animation-delay: 1.25s; }
-html[data-home="1"][data-home-live] .app .home-hero > :nth-child(4) { animation-delay: 1.6s; }
-html[data-home="1"][data-home-live] .app .home-h em { display: inline-block; animation: home-bloom 1.6s ease-out both 1.15s; }
+html[data-home="1"]:not([data-home-live]) .app .home-go,
+html[data-home="1"]:not([data-globe-in]) #map .maplibregl-canvas { opacity: 0; }
+html[data-home="1"][data-globe-in] #map .maplibregl-canvas { animation: globe-up 1.4s ease-out both; }
+html[data-home="1"] .gmap-sky { animation: fade-in 0.8s ease-out both; }
+html[data-home="1"] .app :is(.home-hero > :not(.home-go), .home-brand) { animation: home-rise 0.9s var(--ease) both; }
+html[data-home="1"][data-home-live] .app .home-go { animation: home-rise 0.9s var(--ease) both 0.4s; }
+html[data-home="1"] .app .home-brand { animation-delay: 0.3s; }
+html[data-home="1"] .app .home-hero > :nth-child(1) { animation-delay: 0.6s; }
+html[data-home="1"] .app .home-hero > :nth-child(2) { animation-delay: 0.8s; }
+html[data-home="1"] .app .home-hero > :nth-child(3) { animation-delay: 1.25s; }
+html[data-home="1"] .app .home-h em { display: inline-block; animation: home-bloom 1.6s ease-out both 1.15s; }
 .app .home-go { position: relative; }
 .app .home-go::after {
   content: ""; position: absolute; inset: -5px; border-radius: calc(var(--r-control) + 5px); pointer-events: none;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
   opacity: 0;
 }
-html[data-home="1"][data-home-live] .app .home-go::after { animation: home-breathe 3.2s ease-in-out infinite 2.8s; }
+html[data-home="1"][data-home-live] .app .home-go::after { animation: home-breathe 3.2s ease-in-out infinite 1.6s; }
 html[data-home="leaving"] .app :is(.home-hero > *, .home-brand) { animation: home-out 0.75s cubic-bezier(0.55, 0, 0.45, 1) both; }
 html[data-home="leaving"] .app .home-hero > :nth-child(2) { animation-delay: 0.04s; }
 html[data-home="leaving"] .app .home-hero > :nth-child(3) { animation-delay: 0.08s; }
@@ -1346,7 +1412,7 @@ html[data-home="leaving"] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pil
 html[data-enter] body.app :is(.console, .top-pill) { animation: bar-drop 0.3s var(--ease) both 0.35s; }
 html[data-enter] body.app .results { animation: panel-rise 0.5s var(--ease) both 0.55s; }
 html[data-enter] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { animation: fade-in 0.4s ease both 0.7s; }
-@media (max-width: 820px) {
+@media (width <= 820px) {
   html[data-home="leaving"] body.app .sheet, html[data-enter] body.app .sheet { animation: fade-in 0.4s ease both 0.55s; }
   html[data-home="leaving"] body.app .results, html[data-enter] body.app .results { animation: none; }
 }
@@ -1354,14 +1420,54 @@ html[data-enter] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { anim
    fade in, and the hand-over is a crossfade: the hero fades out, the map dips to dark while it is
    re-framed (globe.js jumps it), and the search UI fades in. */
 @media (prefers-reduced-motion: reduce) {
-  html[data-home="1"][data-home-live] .app :is(.home-hero > *, .home-brand, .home-h em) { animation: fade-in 0.8s ease both; }
-  html[data-home="1"][data-home-live] .app .home-hero > :nth-child(4) { animation-delay: 0.4s; }
+  /* The page's own reduced-motion rule (map_template: every animation-duration 0.01ms !important) would turn these
+     fades into instant jumps that still wait out their delays, so each carries its duration and delay with !important too. */
+  html[data-home="1"] #map .maplibregl-canvas { animation-duration: 0.8s !important; }
+  html[data-home="1"] .app :is(.home-hero > :not(.home-go), .home-brand, .home-h em) { animation: fade-in 0.8s ease both; animation-duration: 0.8s !important; animation-delay: 0s !important; }
+  /* Start searching comes in once the script has wired it; one short stagger instead of seconds on a blank page */
+  html[data-home="1"][data-home-live] .app .home-go { animation: fade-in 0.8s ease both 0.2s; animation-duration: 0.8s !important; animation-delay: 0.2s !important; }
   html[data-home="1"][data-home-live] .app .home-go::after { animation: none; }
-  html[data-home="leaving"] .app :is(.home-hero > *, .home-brand) { animation: fade-out 0.4s ease both; }
-  html[data-home="leaving"] #map { animation: map-dip 0.9s ease both; }
-  html[data-home="leaving"] body.app :is(.console, .top-pill, .results, .sheet, .sheet-head, .legend, .map-ctl, .logo-pill) { animation: fade-in 0.4s ease both 0.5s; }
+  html[data-home="leaving"] .app :is(.home-hero > *, .home-brand) { animation: fade-out 0.4s ease both; animation-duration: 0.4s !important; }
+  html[data-home="leaving"] #map { animation: map-dip 0.9s ease both; animation-duration: 0.9s !important; }
+  html[data-home="leaving"] body.app :is(.console, .top-pill, .results, .sheet, .sheet-head, .legend, .map-ctl, .logo-pill) { animation: fade-in 0.4s ease both 0.5s; animation-duration: 0.4s !important; }
   html[data-enter] body.app * { animation: none !important; }
   .app .top-pill:active { transform: none; }
+  /* The line and its scrim fade out when the sheet opens. Reduced to 0.01 ms it is still a transition, and the line
+     stays visibility:hidden for a frame, so focus() sent to it right as the dropdown opens (Change dates) would miss. */
+  .app :is(.top-pill, .tscrim) { transition: none !important; }
+}
+
+/* Keyboard focus on the map's own controls: the map is dark in both themes, so the page's charcoal ring (1.2:1
+   there) is replaced by a white ring with a dark edge either side, which reads on any map. */
+.app .map-ctl .round-btn:focus-visible, .app .attrib a:focus-visible {
+  outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 2px rgba(10, 18, 32, 0.85), 0 0 0 6px rgba(10, 18, 32, 0.85);
+}
+@media (pointer: coarse) {
+  .app .attrib a { padding-block: 14px; margin-block: -14px; }
+}
+
+/* Forced colors drop box-shadows and backgrounds: the pressed and current states get real borders and outlines. */
+@media (forced-colors: active) {
+  :root .seg button[aria-pressed="true"], :root .chip[aria-pressed="true"], :root .app .modebar button[aria-pressed="true"],
+  :root .day[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; border: 2px solid Highlight; }
+  :root .switch input { border: 2px solid CanvasText; }
+  :root .switch input:checked { background: Highlight; }
+  :root .switch input::after { background: CanvasText; }
+  :root .combo-box { border: 1px solid CanvasText; }
+  :root .app .map-ctl .round-btn:focus-visible, :root .app .attrib a:focus-visible { outline-color: Highlight; box-shadow: none; }
+}
+/* Light graphics (html[data-perf="lite"], the head script's tier: software rendering, a weak GPU or a small
+   device). The same motion without its costly parts: no blur filters, and nothing animating forever, so the
+   screen holds still unless something changes. globe.js does the rest. Reduced motion still wins. */
+@keyframes home-rise-lite { from { transform: translateY(18px); opacity: 0; } }
+@keyframes home-out-lite { to { transform: translateY(-24px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-perf="lite"][data-home="1"] .app :is(.home-hero > *, .home-brand) { animation-name: home-rise-lite; }
+  html[data-perf="lite"][data-home="1"] .app .home-h em {
+    animation: fade-in 1s ease-out both 1.15s; text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  html[data-perf="lite"][data-home="1"][data-home-live] .app .home-go::after { animation: fade-in 0.6s ease both 1.6s; opacity: 0.4; }
+  html[data-perf="lite"][data-home="leaving"] .app :is(.home-hero > *, .home-brand) { animation-name: home-out-lite; }
 }
 
 /* =====================================================================
@@ -1383,7 +1489,7 @@ html[data-enter] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { anim
     --mode-on: var(--act); --mode-on-ink: #ffffff; --pick-ring: #ffaadc;
   }
 }
-.app #go, .app .tp-go { background: var(--act); color: var(--act-ink); box-shadow: inset 0 0 0 1px var(--act-line); }
+.app #go { background: var(--act); color: var(--act-ink); box-shadow: inset 0 0 0 1px var(--act-line); }
 .app .modebar button[aria-pressed="true"] { background: var(--mode-on); color: var(--mode-on-ink); box-shadow: inset 0 0 0 1px var(--act-line); }
 :root .day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--solid), 0 0 0 4.5px var(--pick-ring); }
 .app .list-h { padding-top: 12px; color: var(--ink-2); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -1409,6 +1515,7 @@ html[data-enter] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { anim
   html[data-home="leaving"][data-grow] body.app :is(.console, .top-pill) > :nth-child(n+3) { animation-delay: 0.75s; }
   html[data-home="leaving"][data-grow] .app .home-hero > .home-go { animation: fade-out 0.1s linear both 0.08s; }
   html[data-home="leaving"] body.app .results { animation: panel-unfold 0.55s var(--ease) both 0.7s; }
+  /* leaveHome stills these rows when data-home goes, so the base d-rise doesn't play them a second time */
   html[data-home="leaving"] body.app #res-body > *, html[data-home="leaving"] body.app #res-body .list > li { animation: rise-in 0.4s var(--ease) both 0.85s; }
   html[data-home="leaving"] body.app #res-body > :nth-child(2) { animation-delay: 0.9s; }
   html[data-home="leaving"] body.app #res-body > :nth-child(n+3) { animation-delay: 0.95s; }
@@ -1419,24 +1526,130 @@ html[data-enter] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { anim
   html[data-home="leaving"] body.app #res-body .list > li:nth-child(n+6) { animation-delay: 1.16s; }
   html[data-home="leaving"] body.app :is(.sheet-head, .legend, .map-ctl, .logo-pill) { animation: fade-in 0.4s ease both 1s; }
 }
-@media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
+@media (width <= 820px) and (prefers-reduced-motion: no-preference) {
   html[data-home="leaving"] body.app .results { animation: none; }
 }
 
 /* =====================================================================
-   Light graphics (html[data-perf="lite"]: software rendering, a weak GPU, or the … menu's Graphics).
-   The same look with the costly parts gone: no blur filters or glows in the home page's motion, and
-   nothing animating forever, so the screen holds still unless something changes. globe.js does the
-   rest (no smoothing, one pixel per CSS pixel, still stars, no comets or rings).
+   Free-search plan (Phase 28): the "searches left" line in the results head, the account page's inline
+   delete confirmation and text field, and the no-JavaScript note. Quiet ink only, never orchid or warm color.
    ===================================================================== */
-@keyframes home-rise-lite { from { transform: translateY(18px); opacity: 0; } }
-@keyframes home-out-lite { to { transform: translateY(-24px); opacity: 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-perf="lite"][data-home="1"][data-home-live] .app :is(.home-hero > *, .home-brand) { animation-name: home-rise-lite; }
-  html[data-perf="lite"][data-home="1"][data-home-live] .app .home-h em {
-    animation: fade-in 1s ease-out both 1.15s; text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  html[data-perf="lite"][data-home="1"][data-home-live] .app .home-go::after { animation: fade-in 0.6s ease both 2.8s; opacity: 0.4; }
-  html[data-perf="lite"][data-home="leaving"] .app :is(.home-hero > *, .home-brand) { animation-name: home-out-lite; }
+:root .res-head .res-left {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.app .menu .graphics-seg { display: flex; }
+:root .res-head .res-left[hidden] { display: none; }
+@media (width <= 820px) {   /* the phone sheet hides the results' details line; the count stays at the top of the results */
+  body.app[data-mode="search"] .res-head p.res-left:not(:empty) { display: block; margin-top: 2px; }
+}
+:root .wrap .field-label { margin: 14px 0 6px; color: var(--ink); font-size: 0.9375rem; font-weight: 600; }
+:root .wrap .text-input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  color: var(--ink);
+  font: 500 1rem/1.4 var(--font);
+}
+:root .wrap .text-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
+:root .wrap .confirm-delete { margin-top: 20px; padding: 18px; border: 0; border-radius: var(--r-tile); background: var(--solid-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+:root .wrap .confirm-delete p { margin-top: 0; }
+:root .wrap .confirm-delete strong { font-weight: 600; }   /* weights stop at 600, <strong> included */
+:root .noscript-note {
+  position: fixed; z-index: 100; top: 16px; left: 50%; translate: -50% 0;
+  width: min(30rem, calc(100vw - 32px)); margin: 0; padding: 14px 18px;
+  border-radius: var(--r-tile); background: #161c2b; color: #eef2f8;
+  box-shadow: var(--card-shadow), inset 0 0 0 1px #3a4560;
+  font: 600 0.9375rem/1.5 var(--font); text-align: center;
+}
+@media (prefers-contrast: more) {
+  :root .wrap .text-input, :root .wrap .confirm-delete { box-shadow: inset 0 0 0 2px var(--ink); }
+}
+
+/* =====================================================================
+   Date range picker (atlas/web/datepicker.js)
+   One popover shared by Depart and Return; on phones it opens inline in the form. Same family as the
+   results' cheapest-by-day calendar: rounded-square cells on --fill, 10px radius, --r-small nav buttons,
+   tabular numbers, weights <= 600. Picked ends are --dp-pick: orchid (--pick-ring) in the night theme and
+   charcoal in light mode, where --pick-ring is coral and warm color is reserved for price. The range between
+   them is a tint of the same color. No fare tier color appears here.
+   ===================================================================== */
+:root { --dp-pick: var(--tint-fill); --dp-on: var(--on-tint); --dp-mid: color-mix(in srgb, var(--dp-pick) 16%, var(--fill)); }
+:root[data-theme="dark"] { --dp-pick: var(--pick-ring); --dp-on: #121726; --dp-mid: color-mix(in srgb, var(--dp-pick) 30%, var(--fill)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --dp-pick: var(--pick-ring); --dp-on: #121726; --dp-mid: color-mix(in srgb, var(--dp-pick) 30%, var(--fill)); }
+}
+/* the two date fields and the calendar button read as one field: each date only as wide as its ten characters,
+   the dash right between them ("2026-12-08 – 2026-12-12"), the calendar button at the far end */
+:root .date-row.dp-row {
+  display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px 0 6px;
+  border-radius: var(--r-control); background: var(--fill);
+}
+:root .date-row.dp-row:hover { background: var(--fill-pressed); }
+:root .date-row.dp-row > .input,
+:root .date-row.dp-row > .input:hover { flex: 0 1 auto; width: calc(10ch + 8px); min-height: 40px; padding: 0 4px; background-color: transparent; box-shadow: none; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+/* each box exactly as wide as its date where the browser can (field-sizing); elsewhere the first date sits against the dash */
+:root .date-row.dp-row > .input:first-child { text-align: right; }
+@supports (field-sizing: content) {
+  :root .date-row.dp-row > .input, :root .date-row.dp-row > .input:hover { field-sizing: content; width: auto; }
+}
+:root .date-row.dp-row > .to { display: block; flex: none; padding: 0 2px; }
+:root .date-row.dp-row > .dp-open { margin-left: auto; }
+/* a narrow form has no room for both dates and the button; on phones a tap on a date opens the calendar anyway */
+@container sform (max-width: 19.5rem) {
+  :root .date-row.dp-row > .dp-open { display: none; }
+}
+:root .date-row.dp-row > .input:focus-visible { outline-offset: -2px; border-radius: var(--r-small); }
+:root .date-row.dp-row > .input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad-ink); border-radius: var(--r-small); }
+.dp-open { flex: none; width: 36px; height: 36px; border-radius: var(--r-small); color: var(--ink-2); }
+.dp-open:hover, .dp-open[aria-expanded="true"] { background: var(--solid); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink); }
+.dp-pop {   /* the picker's box; not .dp, which is a result row's price (.dest .dp) */
+  position: fixed; z-index: var(--z-menu, 900); width: 21rem; max-width: calc(100vw - 16px); padding: 12px 12px 10px;
+  border-radius: 18px; background: var(--solid); box-shadow: inset 0 0 0 1px var(--hairline), var(--lift);
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.dp-pop.dp-inline { position: static; width: auto; max-width: none; margin-top: 8px; background: var(--solid-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dp-title { flex: 1; margin: 0; font-size: 0.9375rem; font-weight: 600; text-align: center; }
+.dp-nav {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--r-small);
+  background: var(--solid); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); cursor: pointer;
+}
+.dp-nav:hover:not([aria-disabled="true"]) { background: var(--fill); }
+.dp-nav[aria-disabled="true"] { color: var(--ink-3); opacity: 0.5; cursor: default; }
+.dp-grid { width: calc(100% + 8px); margin: -4px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.dp-grid th { padding: 0 0 2px; color: var(--ink-3); font-size: 0.6875rem; font-weight: 600; text-align: center; }
+.dp-grid td { padding: 0; }
+.dp-day {
+  position: relative; display: block; width: 100%; min-height: 40px; padding: 0; border: 0; border-radius: 10px;
+  background: var(--fill); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.dp-day:hover:not(.off) { box-shadow: inset 0 0 0 2px currentColor; }
+.dp-day:focus-visible { z-index: 1; }
+.dp-day.mid { background: var(--dp-mid); }
+.dp-day.start, .dp-day.end { background: var(--dp-pick); color: var(--dp-on); font-weight: 600; }
+.dp-day.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.dp-day.off { background: none; color: var(--ink-3); opacity: 0.55; text-decoration: line-through; cursor: default; }
+.dp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.dp-hint { flex: 1; margin: 0; color: var(--ink-2); font-size: 0.75rem; line-height: 1.4; }
+.dp-close { flex: none; min-height: 36px; padding: 0 14px; }
+@media (width <= 820px), (pointer: coarse) {
+  :root .date-row.dp-row { padding: 0 2px 0 8px; }
+  :root .date-row.dp-row > .input, :root .date-row.dp-row > .input:hover { font-size: 1rem; }
+  .dp-open, .dp-nav { width: 44px; height: 44px; }
+  .dp-title { font-size: 1rem; }
+  .dp-day { min-height: 44px; font-size: 1rem; }
+  .dp-grid th { font-size: 0.75rem; }
+  .dp-hint { font-size: 0.875rem; }
+  .dp-close { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .dp-day.start, .dp-day.end { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .dp-day.mid { outline: 1px solid Highlight; outline-offset: -1px; }
+  .dp-day.off { color: GrayText; }
+}
